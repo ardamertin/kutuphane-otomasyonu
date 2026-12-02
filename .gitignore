@@ -1,0 +1,32 @@
+# Derleme çıktıları
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa]rm64/
+publish/
+*.nupkg
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.rsuser
+*.cache
+*.log
+
+# Çalışma anında oluşan SQLite veritabanı (uygulama ilk açılışta yeniden oluşturur)
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# İşletim sistemi
+Thumbs.db
+Desktop.ini
+.DS_Store
