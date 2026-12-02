@@ -117,41 +117,45 @@ public class VeritabaniYoneticisi
     {
         var kitaplar = new[]
         {
-            new Kitap("Suç ve Ceza", "Fyodor Dostoyevski", "Roman", "İş Bankası Kültür Yayınları", 2019, 4),
-            new Kitap("Kürk Mantolu Madonna", "Sabahattin Ali", "Roman", "Yapı Kredi Yayınları", 2021, 5),
-            new Kitap("1984", "George Orwell", "Distopya", "Can Yayınları", 2020, 3),
-            new Kitap("Simyacı", "Paulo Coelho", "Roman", "Can Yayınları", 2018, 3),
-            new Kitap("Nutuk", "Mustafa Kemal Atatürk", "Tarih", "Türk Tarih Kurumu", 2017, 2),
-            new Kitap("Sapiens: Hayvanlardan Tanrılara", "Yuval Noah Harari", "Bilim", "Kolektif Kitap", 2022, 2),
-            new Kitap("Clean Code", "Robert C. Martin", "Yazılım", "Prentice Hall", 2008, 2),
-            new Kitap("Tutunamayanlar", "Oğuz Atay", "Roman", "İletişim Yayınları", 2016, 1),
-            new Kitap("Küçük Prens", "Antoine de Saint-Exupéry", "Çocuk", "Can Çocuk", 2015, 6),
-            new Kitap("Zamanın Kısa Tarihi", "Stephen Hawking", "Bilim", "Alfa Yayınları", 2019, 2),
+            // Bilim kurgu
+            new Kitap("Vakıf", "Isaac Asimov", "Bilim Kurgu", "İthaki Yayınları", 2021, 4),
+            new Kitap("Dune", "Frank Herbert", "Bilim Kurgu", "İthaki Yayınları", 2020, 3),
+            // Yapay zekâ
+            new Kitap("Yapay Zekâ: Modern Bir Yaklaşım", "Stuart Russell, Peter Norvig", "Yapay Zekâ", "Pearson", 2021, 2),
+            new Kitap("Hayat 3.0", "Max Tegmark", "Yapay Zekâ", "Pegasus Yayınları", 2019, 3),
+            // Yazılım mimarisi
+            new Kitap("Clean Architecture", "Robert C. Martin", "Yazılım Mimarisi", "Pearson", 2017, 3),
+            new Kitap("Domain-Driven Design", "Eric Evans", "Yazılım Mimarisi", "Addison-Wesley", 2003, 2),
+            new Kitap("Designing Data-Intensive Applications", "Martin Kleppmann", "Yazılım Mimarisi", "O'Reilly", 2017, 2),
+            // Modern edebiyat
+            new Kitap("Klara ile Güneş", "Kazuo Ishiguro", "Modern Edebiyat", "Yapı Kredi Yayınları", 2021, 3),
+            new Kitap("Saatleri Ayarlama Enstitüsü", "Ahmet Hamdi Tanpınar", "Modern Edebiyat", "Dergâh Yayınları", 2019, 3),
+            new Kitap("Benim Adım Kırmızı", "Orhan Pamuk", "Modern Edebiyat", "Yapı Kredi Yayınları", 2018, 2),
         };
         foreach (var kitap in kitaplar) KitapEkle(kitap);
 
         var bugun = DateTime.Today;
         var uyeler = new[]
         {
-            new Uye("Ayşe Yılmaz", "170421001", "0532 111 22 33", "ayse.yilmaz@ornek.edu.tr", bugun.AddMonths(-8)),
-            new Uye("Mehmet Kaya", "170421002", "0533 222 33 44", "mehmet.kaya@ornek.edu.tr", bugun.AddMonths(-7)),
-            new Uye("Zeynep Demir", "170421003", "0534 333 44 55", "zeynep.demir@ornek.edu.tr", bugun.AddMonths(-5)),
-            new Uye("Emre Şahin", "170421004", "0535 444 55 66", "emre.sahin@ornek.edu.tr", bugun.AddMonths(-3)),
-            new Uye("Elif Çelik", "170421005", "0536 555 66 77", "elif.celik@ornek.edu.tr", bugun.AddMonths(-1)),
+            new Uye("Defne Arslantürk", "150120013", "0541 218 47 30", "defne.arslanturk@ogrenci.mtk.edu.tr", bugun.AddMonths(-9)),
+            new Uye("Kaan Yıldırımoğlu", "150121027", "0542 309 51 62", "kaan.yildirimoglu@ogrenci.mtk.edu.tr", bugun.AddMonths(-6)),
+            new Uye("Ecrin Korkmazer", "150122041", "0543 417 26 84", "ecrin.korkmazer@ogrenci.mtk.edu.tr", bugun.AddMonths(-4)),
+            new Uye("Barış Aydoğdu", "150123058", "0544 526 73 19", "baris.aydogdu@ogrenci.mtk.edu.tr", bugun.AddMonths(-2)),
+            new Uye("Nehir Özkaynak", "150124066", "0545 634 98 25", "nehir.ozkaynak@ogrenci.mtk.edu.tr", bugun.AddDays(-20)),
         };
         foreach (var uye in uyeler) UyeEkle(uye);
 
         // (kitap, üye, kaç gün önce alındı, süre, kaç gün önce iade edildi | null = hâlâ ödünçte)
         var oduncler = new (int Kitap, int Uye, int GunOnce, int Sure, int? IadeGunOnce)[]
         {
-            (0, 0, 60, 15, 47),   // zamanında iade
-            (1, 1, 40, 15, 20),   // geç iade
-            (0, 2, 30, 15, 16),   // zamanında iade
-            (2, 0, 25, 15, null), // ödünçte - gecikmiş
-            (3, 3, 10, 15, null), // ödünçte
-            (0, 4,  5, 15, null), // ödünçte
-            (4, 1, 20, 15, null), // ödünçte - gecikmiş
-            (1, 2,  3, 15, null), // ödünçte
+            (1, 0, 58, 14, 46),   // Dune — zamanında iade
+            (4, 1, 42, 14, 25),   // Clean Architecture — 3 gün geç iade
+            (1, 2, 31, 14, 18),   // Dune — zamanında iade
+            (6, 0, 24, 14, null), // Designing Data-Intensive Applications — ödünçte, gecikmiş
+            (7, 3,  9, 14, null), // Klara ile Güneş — ödünçte
+            (1, 4,  6, 14, null), // Dune — ödünçte
+            (2, 1, 21, 14, null), // Yapay Zekâ: Modern Bir Yaklaşım — ödünçte, gecikmiş
+            (4, 2,  2, 14, null), // Clean Architecture — ödünçte
         };
         foreach (var o in oduncler)
         {

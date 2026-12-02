@@ -1,5 +1,6 @@
 using KutuphaneOtomasyonu.Data;
 using KutuphaneOtomasyonu.Models;
+using KutuphaneOtomasyonu.Theme;
 
 namespace KutuphaneOtomasyonu.Forms;
 
@@ -9,16 +10,16 @@ public class OduncIslemlerForm : Form
     private readonly VeritabaniYoneticisi _db;
     private List<OduncIslem> _kayitlar = new();
 
-    private readonly ComboBox _cmbUye = new() { Width = 310, DropDownStyle = ComboBoxStyle.DropDownList, Font = new Font("Segoe UI", 10.5F) };
-    private readonly ComboBox _cmbKitap = new() { Width = 310, DropDownStyle = ComboBoxStyle.DropDownList, Font = new Font("Segoe UI", 10.5F), DropDownWidth = 420 };
-    private readonly DateTimePicker _dtpOdunc = new() { Width = 180, Format = DateTimePickerFormat.Short, Font = new Font("Segoe UI", 10.5F) };
-    private readonly NumericUpDown _numSure = new() { Width = 110, Minimum = 1, Maximum = 90, Value = 15, Font = new Font("Segoe UI", 10.5F) };
+    private readonly ComboBox _cmbUye = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly ComboBox _cmbKitap = new() { DropDownStyle = ComboBoxStyle.DropDownList, DropDownWidth = 460 };
+    private readonly KoyuTarihSecici _dtpOdunc = new();
+    private readonly NumericUpDown _numSure = new() { Minimum = 1, Maximum = 90, Value = 15 };
     private readonly Label _lblSonTeslim = new();
     private readonly Label _lblSeciliKayit = new();
-    private readonly Button _btnOduncVer = Tema.Buton("Ödünç Ver", Tema.Turuncu, 310, 44);
-    private readonly Button _btnIadeAl = Tema.Buton("Seçili Kaydı İade Al", Tema.Yesil, 310, 44);
-    private readonly ComboBox _cmbGorunum = new() { Width = 220, DropDownStyle = ComboBoxStyle.DropDownList };
-    private readonly TextBox _txtAra = Tema.MetinKutusu(260, "Üye veya kitap ara...");
+    private readonly Button _btnOduncVer = Tema.BirincilButon("Ödünç Ver", 220);
+    private readonly Button _btnIadeAl = Tema.GuncelleButonu("Seçili Kaydı İade Al", 220);
+    private readonly ComboBox _cmbGorunum = new() { DropDownStyle = ComboBoxStyle.DropDownList };
+    private readonly TextBox _txtAra = Tema.MetinKutusu("Üye veya kitap adı ile ara…");
     private readonly Label _lblSayac = new();
     private readonly DataGridView _grid = new();
 
@@ -27,7 +28,7 @@ public class OduncIslemlerForm : Form
         _db = db;
 
         SuspendLayout();
-        Tema.FormHazirla(this, "Ödünç İşlemleri", new Size(1280, 740));
+        Tema.FormHazirla(this, "Ödünç İşlemleri", new Size(1280, 780));
         ArayuzuOlustur();
         ResumeLayout(false);
         PerformLayout();
@@ -43,99 +44,78 @@ public class OduncIslemlerForm : Form
 
     private void ArayuzuOlustur()
     {
-        var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(20) };
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 392));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(24, 18, 24, 16) };
+        govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 162));
+        govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        govde.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
 
-        // ---------- Sol: ödünç verme ve iade kartı ----------
-        var solKart = Tema.KartPaneli(new Padding(24, 20, 20, 20));
-        solKart.Margin = new Padding(0, 0, 18, 0);
-        var alanlar = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true
-        };
-
-        alanlar.Controls.Add(Tema.BolumEtiketi("Ödünç Ver"));
-        alanlar.Controls.Add(Tema.AlanEtiketi("Üye *"));
-        alanlar.Controls.Add(_cmbUye);
-        alanlar.Controls.Add(Tema.AlanEtiketi("Kitap *  (yalnızca stokta olanlar)"));
-        alanlar.Controls.Add(_cmbKitap);
-
+        // ---------- Üst: 2 satırlı kompakt ödünç/iade kartı ----------
         _dtpOdunc.MaxDate = DateTime.Today;
         _dtpOdunc.Value = DateTime.Today;
-        var tarihSatiri = new TableLayoutPanel { ColumnCount = 2, RowCount = 2, Width = 316, Height = 64, Margin = new Padding(0) };
-        tarihSatiri.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 196));
-        tarihSatiri.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        tarihSatiri.Controls.Add(Tema.AlanEtiketi("Ödünç Tarihi"), 0, 0);
-        tarihSatiri.Controls.Add(Tema.AlanEtiketi("Süre (gün)"), 1, 0);
-        tarihSatiri.Controls.Add(_dtpOdunc, 0, 1);
-        tarihSatiri.Controls.Add(_numSure, 1, 1);
-        alanlar.Controls.Add(tarihSatiri);
+        _lblSonTeslim.Font = Tema.NormalKalin;
+        _lblSonTeslim.ForeColor = Tema.Zumrut;
+        _lblSeciliKayit.Font = Tema.Normal;
 
-        _lblSonTeslim.AutoSize = true;
-        _lblSonTeslim.Font = Tema.YaziKalin;
-        _lblSonTeslim.ForeColor = Tema.Turuncu;
-        _lblSonTeslim.Margin = new Padding(0, 10, 0, 12);
-        alanlar.Controls.Add(_lblSonTeslim);
-        alanlar.Controls.Add(_btnOduncVer);
+        var kart = Tema.KompaktFormKarti(3, 236);
+        kart.ColumnStyles[0] = new ColumnStyle(SizeType.Percent, 30);
+        kart.ColumnStyles[1] = new ColumnStyle(SizeType.Percent, 40);
+        kart.ColumnStyles[2] = new ColumnStyle(SizeType.Percent, 30);
 
-        alanlar.Controls.Add(new Panel { Width = 310, Height = 1, BackColor = Tema.Cizgi, Margin = new Padding(0, 18, 0, 18) });
+        // 1. satır: üye, kitap, son teslim → Ödünç Ver
+        kart.Controls.Add(Tema.AlanBlogu("Üye *", _cmbUye), 0, 0);
+        kart.Controls.Add(Tema.AlanBlogu("Kitap *  (yalnızca stokta olanlar)", _cmbKitap), 1, 0);
+        kart.Controls.Add(Tema.AlanBlogu("Son Teslim Tarihi", _lblSonTeslim), 2, 0);
+        kart.Controls.Add(Tema.ButonGrubu(_btnOduncVer), 3, 0);
 
-        alanlar.Controls.Add(Tema.BolumEtiketi("İade Al"));
-        alanlar.Controls.Add(new Label
-        {
-            Text = "Sağdaki tablodan \"Ödünçte\" durumundaki\nbir kaydı seçip aşağıdaki butona basın.",
-            ForeColor = Tema.Gri, Font = Tema.KucukYazi, AutoSize = true, Margin = new Padding(0, 0, 0, 8)
-        });
-        _lblSeciliKayit.AutoSize = false;
-        _lblSeciliKayit.Size = new Size(310, 64);
-        _lblSeciliKayit.BackColor = Color.FromArgb(249, 250, 251);
-        _lblSeciliKayit.Padding = new Padding(10, 8, 10, 8);
-        _lblSeciliKayit.Margin = new Padding(0, 0, 0, 12);
-        alanlar.Controls.Add(_lblSeciliKayit);
-        alanlar.Controls.Add(_btnIadeAl);
-        solKart.Controls.Add(alanlar);
+        // 2. satır: ödünç tarihi + süre, iade için seçili kayıt → İade Al
+        var tarihSure = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Margin = new Padding(0), BackColor = Tema.Kart };
+        tarihSure.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        tarihSure.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62));
+        tarihSure.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38));
+        tarihSure.Controls.Add(Tema.AlanBlogu("Ödünç Tarihi", _dtpOdunc), 0, 0);
+        tarihSure.Controls.Add(Tema.AlanBlogu("Süre (gün)", _numSure), 1, 0);
+        kart.Controls.Add(tarihSure, 0, 1);
 
-        // ---------- Sağ: kayıt listesi ----------
-        var sag = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Margin = new Padding(0) };
-        sag.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
-        sag.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        sag.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
+        var seciliBlok = Tema.AlanBlogu("İade için seçili kayıt  (tablodan seçin)", _lblSeciliKayit);
+        kart.Controls.Add(seciliBlok, 1, 1);
+        kart.SetColumnSpan(seciliBlok, 2);
+        kart.Controls.Add(Tema.ButonGrubu(_btnIadeAl), 3, 1);
+        govde.Controls.Add(kart, 0, 0);
 
-        var ustKart = Tema.KartPaneli(new Padding(18, 0, 18, 0));
-        ustKart.Margin = new Padding(0, 0, 0, 14);
-        var ustAkis = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 15, 0, 0) };
+        // ---------- Araç çubuğu: görünüm + arama ----------
         _cmbGorunum.Items.AddRange(new object[] { "Ödünçte olanlar", "Gecikenler", "Tüm işlemler" });
         _cmbGorunum.SelectedIndex = 0;
-        ustAkis.Controls.Add(new Label { Text = "Göster", Font = Tema.YaziKalin, AutoSize = true, Margin = new Padding(0, 4, 10, 0) });
-        ustAkis.Controls.Add(_cmbGorunum);
-        ustAkis.Controls.Add(new Label { Text = "Ara", Font = Tema.YaziKalin, AutoSize = true, Margin = new Padding(20, 4, 10, 0) });
-        ustAkis.Controls.Add(_txtAra);
+        var cubuk = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, Margin = new Padding(0, 0, 0, 12) };
+        cubuk.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 220));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 14));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 380));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        cubuk.Controls.Add(Tema.GirisCercevesi(_cmbGorunum), 0, 0);
+        cubuk.Controls.Add(Tema.GirisCercevesi(_txtAra), 2, 0);
         _lblSayac.AutoSize = true;
-        _lblSayac.ForeColor = Tema.Gri;
-        _lblSayac.Margin = new Padding(16, 5, 0, 0);
-        ustAkis.Controls.Add(_lblSayac);
-        ustKart.Controls.Add(ustAkis);
+        _lblSayac.Font = Tema.NormalKalin;
+        _lblSayac.ForeColor = Tema.Zumrut;
+        _lblSayac.Anchor = AnchorStyles.Right;
+        cubuk.Controls.Add(_lblSayac, 3, 0);
+        govde.Controls.Add(cubuk, 0, 1);
 
+        // ---------- Tam genişlik tablo ----------
         Tema.GridStili(_grid);
-        _grid.Margin = new Padding(0);
         _grid.SelectionChanged += (_, _) => SeciliKaydiGoster();
-        _grid.CellFormatting += SatirRenklendir;
+        _grid.CellFormatting += (_, e) => Tema.OduncSatiriBoya(_grid, e);
         _grid.CellDoubleClick += (_, e) => { if (e.RowIndex >= 0) IadeAl(); };
+        govde.Controls.Add(_grid, 0, 2);
 
-        sag.Controls.Add(ustKart, 0, 0);
-        sag.Controls.Add(_grid, 0, 1);
-        sag.Controls.Add(new Label
+        govde.Controls.Add(new Label
         {
             Text = "Kırmızı satırlar: son teslim tarihi geçmiş kayıtlar. Bir satıra çift tıklayarak da iade alabilirsiniz.",
-            ForeColor = Tema.Gri, Font = Tema.KucukYazi, AutoSize = true, Margin = new Padding(0, 8, 0, 0)
-        }, 0, 2);
-
-        govde.Controls.Add(solKart, 0, 0);
-        govde.Controls.Add(sag, 1, 0);
+            ForeColor = Tema.Soluk, Font = Tema.Kucuk, AutoSize = true, Margin = new Padding(0, 8, 0, 0)
+        }, 0, 3);
 
         Controls.Add(govde);
-        Controls.Add(Tema.BaslikPaneli("Ödünç İşlemleri", "Üyeye kitap ödünç verin veya teslim edilen kitabın iadesini alın.", Tema.Turuncu));
+        Controls.Add(Tema.BaslikPaneli("Ödünç İşlemleri", "Üyeye kitap ödünç verin veya teslim edilen kitabın iadesini alın."));
 
         _btnOduncVer.Click += (_, _) => OduncVer();
         _btnIadeAl.Click += (_, _) => IadeAl();
@@ -167,7 +147,7 @@ public class OduncIslemlerForm : Form
     private void SonTeslimGoster()
     {
         var sonTeslim = _dtpOdunc.Value.Date.AddDays((double)_numSure.Value);
-        _lblSonTeslim.Text = "Son teslim tarihi: " + sonTeslim.ToString("dd MMMM yyyy, dddd", Tema.Tr);
+        _lblSonTeslim.Text = sonTeslim.ToString("d MMMM yyyy, ddd", Tema.Tr);
     }
 
     private void OduncVer()
@@ -215,13 +195,13 @@ public class OduncIslemlerForm : Form
         var islem = SeciliKayit();
         if (islem == null)
         {
-            _lblSeciliKayit.Text = "Kayıt seçilmedi.";
-            _lblSeciliKayit.ForeColor = Tema.Gri;
+            _lblSeciliKayit.Text = "Kayıt seçilmedi";
+            _lblSeciliKayit.ForeColor = Tema.Soluk;
             _btnIadeAl.Enabled = false;
             return;
         }
-        _lblSeciliKayit.Text = $"#{islem.Id}  {islem.KitapAdi}\n{islem.UyeAdSoyad} · Son teslim {islem.SonTeslimTarihi:dd.MM.yyyy}";
-        _lblSeciliKayit.ForeColor = islem.GecikmedeMi ? Tema.GecikmeMetin : Tema.Metin;
+        _lblSeciliKayit.Text = $"#{islem.Id}  ·  {islem.KitapAdi}  ·  {islem.UyeAdSoyad}  ·  son teslim {islem.SonTeslimTarihi:dd.MM.yyyy}";
+        _lblSeciliKayit.ForeColor = islem.GecikmedeMi ? Tema.GecikmeMetin : Tema.Baslik;
         _btnIadeAl.Enabled = islem.Durum == OduncIslem.DurumOduncte;
     }
 
@@ -254,20 +234,5 @@ public class OduncIslemlerForm : Form
         _lblSayac.Text = $"{sonuc.Count} kayıt";
         _grid.ClearSelection();
         SeciliKaydiGoster();
-    }
-
-    private void SatirRenklendir(object? sender, DataGridViewCellFormattingEventArgs e)
-    {
-        if (e.RowIndex < 0 || _grid.Rows[e.RowIndex].DataBoundItem is not OduncIslem islem || e.CellStyle == null) return;
-        if (islem.GecikmedeMi)
-        {
-            e.CellStyle.BackColor = Tema.GecikmeArka;
-            e.CellStyle.ForeColor = Tema.GecikmeMetin;
-        }
-        else if (_grid.Columns[e.ColumnIndex].Name == nameof(OduncIslem.Durum))
-        {
-            e.CellStyle.ForeColor = islem.Durum == OduncIslem.DurumIadeEdildi ? Tema.IadeMetin : Tema.Turuncu;
-            e.CellStyle.Font = Tema.YaziKalin;
-        }
     }
 }

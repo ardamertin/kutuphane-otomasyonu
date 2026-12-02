@@ -6,15 +6,20 @@ Kitap ve üye kayıtları, ödünç verme / iade alma ve filtrelenebilir raporla
 ## Özellikler
 
 - **Kurulumsuz veritabanı:** İlk açılışta `kutuphane.db` dosyası ve 3 tablo otomatik oluşturulur.
-  Test için **10 kitap, 5 üye ve 8 ödünç kaydı** (iade edilmiş, ödünçte ve gecikmiş örnekler) eklenir.
+  Test için bilim kurgu, yapay zekâ, yazılım mimarisi ve modern edebiyat alanlarından **10 kitap, 5 üye ve 8 ödünç kaydı** (iade edilmiş, ödünçte ve gecikmiş örnekler) eklenir.
 - **OOP mimarisi:** `BaseEntity` soyut sınıfından türeyen `Kitap`, `Uye`, `OduncIslem` modelleri.
   Tüm modellerde parametresiz ve parametreli yapıcı metotlar (constructor) bulunur; formlar veritabanı
   işlemlerini `new Kitap(...)`, `new Uye(...)`, `new OduncIslem(...)` nesneleri üzerinden yapar.
 - **Kapsüllenmiş veri katmanı:** Tüm SQL işlemleri, bağlantı dizesini yapıcı metotla alan
   `VeritabaniYoneticisi` sınıfındadır. Parametreli sorgular (SQL injection koruması) ve stok değişen
   işlemlerde **transaction** kullanılır.
-- **Modern arayüz:** Koyu yan menü, renkli başlık bantları, istatistik kartları, düz (flat) butonlar ve
-  gecikmiş kayıtları kırmızıyla vurgulayan tablolar.
+- **Koyu Antrasit & Zümrüt Yeşili teması (Modern Nordik Kütüphane):** antrasit zemin (`#181A1F`),
+  kömür grisi kartlar (`#22252C`), zümrüt vurgu (`#10B981`), kehribar güncelleme (`#F59E0B`) ve
+  mercan kırmızısı silme/uyarı (`#EF4444`) renkleri; `Segoe UI Variable` yazı tipi hiyerarşisi,
+  koyu başlık çubuğu ve kaydırma çubukları, zebra satırlı koyu tablolar.
+- **Yerleşim:** Ana form solda sabit dikey menü + sağda yönetim paneli (canlı saat, 2x2 özet kartları,
+  30 sn'de bir yenilenen son işlemler tablosu); alt formlarda üstte 2 satırlı kompakt form kartı,
+  altta tam genişlikte tablo.
 
 ## Veritabanı Şeması
 
@@ -28,7 +33,7 @@ Kitap ve üye kayıtları, ödünç verme / iade alma ve filtrelenebilir raporla
 
 | # | Form | Açıklama |
 |---|---|---|
-| 1 | `AnaForm` | Karşılama paneli; **Toplam Kitap, Toplam Üye, Aktif Ödünç, Geciken** kartları, hızlı erişim kutucukları, yan menü ve son ödünç hareketleri. |
+| 1 | `AnaForm` | "Marmara Teknik Kütüphane Yönetim Sistemi" yönetim paneli: sol dikey menü, canlı saat/tarih, **Toplam Kitap, Kayıtlı Üye, Aktif Ödünç, Geciken İade** 2x2 kartları ve canlı "Son Ödünç İşlemleri" tablosu. |
 | 2 | `KitapIslemleriForm` | Kitap **ekleme, güncelleme, silme**, `DataGridView` listeleme, satıra tıklayınca alanların dolması ve kitap adı / yazar / kategoriye göre **anlık arama**. |
 | 3 | `UyeIslemleriForm` | Üye **kaydı, güncelleme, silme**, arama ve listeleme (öğrenci no tekrarını engeller). |
 | 4 | `OduncIslemlerForm` | ComboBox ile üye ve **stoğu > 0 olan** kitap seçimi. **Ödünç Ver** stoğu 1 azaltır; **İade Al** durumu `İade Edildi` yapar, `IadeTarihi` yazar ve stoğu 1 artırır. |
@@ -49,8 +54,11 @@ KutuphaneOtomasyonu/
 │   └── Raporlama.cs               # RaporDurumu, KitapIstatistik, OzetIstatistik
 ├── Data/
 │   └── VeritabaniYoneticisi.cs    # Tüm SQLite işlemleri
+├── Theme/
+│   ├── Tema.cs                    # Renk paleti, yazı tipleri, koyu mod ve kontrol üreticileri
+│   ├── IstatistikKarti.cs         # Yönetim panelindeki 2x2 özet kartı
+│   └── KoyuTarihSecici.cs         # Koyu temaya uygun tarih seçici
 └── Forms/
-    ├── Tema.cs                    # Ortak renkler, yazı tipleri, kontrol üreticileri
     ├── AnaForm.cs
     ├── KitapIslemleriForm.cs
     ├── UyeIslemleriForm.cs

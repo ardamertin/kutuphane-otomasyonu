@@ -1,5 +1,6 @@
 using KutuphaneOtomasyonu.Data;
 using KutuphaneOtomasyonu.Models;
+using KutuphaneOtomasyonu.Theme;
 
 namespace KutuphaneOtomasyonu.Forms;
 
@@ -10,29 +11,26 @@ public class UyeIslemleriForm : Form
     private List<Uye> _tumUyeler = new();
     private int _seciliId;
 
-    private readonly TextBox _txtAdSoyad = Tema.MetinKutusu(310, "Örn. Ayşe Yılmaz");
-    private readonly TextBox _txtOgrenciNo = Tema.MetinKutusu(310, "Yalnızca rakam, örn. 170421006");
-    private readonly TextBox _txtTelefon = Tema.MetinKutusu(310, "Örn. 0532 123 45 67");
-    private readonly TextBox _txtEposta = Tema.MetinKutusu(310, "Örn. ad.soyad@ornek.edu.tr");
-    private readonly DateTimePicker _dtpKayit = new()
-    {
-        Width = 310, Format = DateTimePickerFormat.Long, Font = new Font("Segoe UI", 10.5F)
-    };
-    private readonly TextBox _txtAra = Tema.MetinKutusu(380, "Ad, öğrenci no, telefon veya e-posta yazın...");
+    private readonly TextBox _txtAdSoyad = Tema.MetinKutusu("Örn. Defne Aksoy");
+    private readonly TextBox _txtOgrenciNo = Tema.MetinKutusu("Yalnızca rakam, örn. 150125071");
+    private readonly TextBox _txtTelefon = Tema.MetinKutusu("Örn. 0541 123 45 67");
+    private readonly TextBox _txtEposta = Tema.MetinKutusu("Örn. ad.soyad@ogrenci.mtk.edu.tr");
+    private readonly KoyuTarihSecici _dtpKayit = new();
+    private readonly TextBox _txtAra = Tema.MetinKutusu("Ad, öğrenci no, telefon veya e-posta ile ara…");
     private readonly DataGridView _grid = new();
     private readonly Label _lblSecili = new();
     private readonly Label _lblSayac = new();
-    private readonly Button _btnEkle = Tema.Buton("Kaydet", Tema.Yesil, 150);
-    private readonly Button _btnGuncelle = Tema.Buton("Güncelle", Tema.Mavi, 150);
-    private readonly Button _btnSil = Tema.Buton("Sil", Tema.Kirmizi, 150);
-    private readonly Button _btnTemizle = Tema.Buton("Temizle", Tema.Gri, 150);
+    private readonly Button _btnEkle = Tema.BirincilButon("Kaydet");
+    private readonly Button _btnGuncelle = Tema.GuncelleButonu("Güncelle");
+    private readonly Button _btnSil = Tema.SilButonu("Sil");
+    private readonly Button _btnTemizle = Tema.NotrButon("Temizle");
 
     public UyeIslemleriForm(VeritabaniYoneticisi db)
     {
         _db = db;
 
         SuspendLayout();
-        Tema.FormHazirla(this, "Üye İşlemleri", new Size(1220, 720));
+        Tema.FormHazirla(this, "Üye İşlemleri", new Size(1260, 780));
         ArayuzuOlustur();
         ResumeLayout(false);
         PerformLayout();
@@ -42,75 +40,62 @@ public class UyeIslemleriForm : Form
 
     private void ArayuzuOlustur()
     {
-        var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(20) };
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 392));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(24, 18, 24, 16) };
+        govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 162));
+        govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));
+        govde.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
 
-        // ---------- Sol: giriş kartı ----------
-        var solKart = Tema.KartPaneli(new Padding(24, 20, 20, 20));
-        solKart.Margin = new Padding(0, 0, 18, 0);
-        var alanlar = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true
-        };
-        alanlar.Controls.Add(Tema.BolumEtiketi("Üye Bilgileri"));
-        _lblSecili.AutoSize = true;
-        _lblSecili.Font = Tema.KucukYazi;
-        _lblSecili.Margin = new Padding(0, 0, 0, 6);
-        alanlar.Controls.Add(_lblSecili);
-
+        // ---------- Üst: 2 satırlı kompakt form kartı ----------
         _dtpKayit.MaxDate = DateTime.Today;
 
-        alanlar.Controls.Add(Tema.AlanEtiketi("Ad Soyad *"));
-        alanlar.Controls.Add(_txtAdSoyad);
-        alanlar.Controls.Add(Tema.AlanEtiketi("Öğrenci No *"));
-        alanlar.Controls.Add(_txtOgrenciNo);
-        alanlar.Controls.Add(Tema.AlanEtiketi("Telefon"));
-        alanlar.Controls.Add(_txtTelefon);
-        alanlar.Controls.Add(Tema.AlanEtiketi("E-posta"));
-        alanlar.Controls.Add(_txtEposta);
-        alanlar.Controls.Add(Tema.AlanEtiketi("Kayıt Tarihi"));
-        alanlar.Controls.Add(_dtpKayit);
-
-        var butonlar = new FlowLayoutPanel { Width = 322, Height = 110, Margin = new Padding(0, 22, 0, 0) };
-        butonlar.Controls.AddRange(new Control[] { _btnEkle, _btnGuncelle, _btnSil, _btnTemizle });
-        alanlar.Controls.Add(butonlar);
-        solKart.Controls.Add(alanlar);
-
-        // ---------- Sağ: arama + liste ----------
-        var sag = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Margin = new Padding(0) };
-        sag.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
-        sag.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        sag.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
-
-        var aramaKart = Tema.KartPaneli(new Padding(18, 0, 18, 0));
-        aramaKart.Margin = new Padding(0, 0, 0, 14);
-        var aramaAkis = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 15, 0, 0) };
-        aramaAkis.Controls.Add(new Label { Text = "Ara", Font = Tema.YaziKalin, AutoSize = true, Margin = new Padding(0, 4, 10, 0) });
-        aramaAkis.Controls.Add(_txtAra);
-        _lblSayac.AutoSize = true;
-        _lblSayac.ForeColor = Tema.Gri;
-        _lblSayac.Margin = new Padding(16, 5, 0, 0);
-        aramaAkis.Controls.Add(_lblSayac);
-        aramaKart.Controls.Add(aramaAkis);
-
-        Tema.GridStili(_grid);
-        _grid.Margin = new Padding(0);
-        _grid.CellClick += GridSatirSecildi;
-
-        sag.Controls.Add(aramaKart, 0, 0);
-        sag.Controls.Add(_grid, 0, 1);
-        sag.Controls.Add(new Label
+        var kart = Tema.KompaktFormKarti(3, 262);
+        kart.Controls.Add(Tema.AlanBlogu("Ad Soyad *", _txtAdSoyad), 0, 0);
+        kart.Controls.Add(Tema.AlanBlogu("Öğrenci No *", _txtOgrenciNo), 1, 0);
+        kart.Controls.Add(Tema.AlanBlogu("Telefon", _txtTelefon), 2, 0);
+        kart.Controls.Add(Tema.ButonGrubu(_btnEkle, _btnGuncelle), 3, 0);
+        kart.Controls.Add(Tema.AlanBlogu("E-posta", _txtEposta), 0, 1);
+        kart.Controls.Add(Tema.AlanBlogu("Kayıt Tarihi", _dtpKayit), 1, 1);
+        kart.Controls.Add(new Label
         {
-            Text = "İpucu: Düzenlemek veya silmek için tablodan bir üyeye tıklayın. Elinde kitap olan üye silinemez.",
-            ForeColor = Tema.Gri, Font = Tema.KucukYazi, AutoSize = true, Margin = new Padding(0, 8, 0, 0)
-        }, 0, 2);
+            Text = "* ile işaretli alanlar zorunludur.\nAynı öğrenci numarası iki kez kaydedilemez.",
+            ForeColor = Tema.Soluk, Font = Tema.Kucuk, AutoSize = true, Margin = new Padding(0, 26, 0, 0)
+        }, 2, 1);
+        kart.Controls.Add(Tema.ButonGrubu(_btnSil, _btnTemizle), 3, 1);
+        govde.Controls.Add(kart, 0, 0);
 
-        govde.Controls.Add(solKart, 0, 0);
-        govde.Controls.Add(sag, 1, 0);
+        // ---------- Arama araç çubuğu ----------
+        var cubuk = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Margin = new Padding(0, 0, 0, 12) };
+        cubuk.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 420));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        cubuk.Controls.Add(Tema.GirisCercevesi(_txtAra), 0, 0);
+        _lblSecili.AutoSize = true;
+        _lblSecili.Font = Tema.Kucuk;
+        _lblSecili.Anchor = AnchorStyles.Right;
+        _lblSecili.Margin = new Padding(0, 0, 18, 0);
+        cubuk.Controls.Add(_lblSecili, 1, 0);
+        _lblSayac.AutoSize = true;
+        _lblSayac.Font = Tema.NormalKalin;
+        _lblSayac.ForeColor = Tema.Zumrut;
+        _lblSayac.Anchor = AnchorStyles.Right;
+        cubuk.Controls.Add(_lblSayac, 2, 0);
+        govde.Controls.Add(cubuk, 0, 1);
+
+        // ---------- Tam genişlik tablo ----------
+        Tema.GridStili(_grid);
+        _grid.CellClick += GridSatirSecildi;
+        govde.Controls.Add(_grid, 0, 2);
+
+        govde.Controls.Add(new Label
+        {
+            Text = "İpucu: Düzenlemek veya silmek için tablodan bir üyeye tıklayın. Elinde iade etmediği kitap olan üye silinemez.",
+            ForeColor = Tema.Soluk, Font = Tema.Kucuk, AutoSize = true, Margin = new Padding(0, 8, 0, 0)
+        }, 0, 3);
 
         Controls.Add(govde);
-        Controls.Add(Tema.BaslikPaneli("Üye İşlemleri", "Öğrenci üyeleri kaydedin, bilgilerini güncelleyin ve arayın.", Tema.Mavi));
+        Controls.Add(Tema.BaslikPaneli("Üye İşlemleri", "Öğrenci üyeleri kaydedin, bilgilerini güncelleyin, silin ve arayın."));
 
         _btnEkle.Click += (_, _) => UyeEkle();
         _btnGuncelle.Click += (_, _) => UyeGuncelle();
@@ -198,8 +183,8 @@ public class UyeIslemleriForm : Form
     private void SeciliDurumunuGoster()
     {
         var secili = _seciliId > 0;
-        _lblSecili.Text = secili ? $"Seçili üye: #{_seciliId} — düzenleme modu" : "Yeni üye — alanları doldurup Kaydet'e basın";
-        _lblSecili.ForeColor = secili ? Tema.Mavi : Tema.Gri;
+        _lblSecili.Text = secili ? $"Düzenleme modu  ·  üye #{_seciliId}" : "Yeni üye modu  ·  alanları doldurup Kaydet'e basın";
+        _lblSecili.ForeColor = secili ? Tema.Kehribar : Tema.Ikincil;
         _btnGuncelle.Enabled = secili;
         _btnSil.Enabled = secili;
     }
@@ -224,7 +209,7 @@ public class UyeIslemleriForm : Form
 
         _grid.DataSource = sonuc;
         Tema.KolonlariDuzenle(_grid, "Id", "AdSoyad", "OgrenciNo", "Telefon", "Eposta", "KayitTarihi");
-        _grid.Columns["Eposta"]!.FillWeight = 150;
+        _grid.Columns["Eposta"]!.FillWeight = 170;
         _lblSayac.Text = $"{sonuc.Count} / {_tumUyeler.Count} üye";
 
         _grid.ClearSelection();

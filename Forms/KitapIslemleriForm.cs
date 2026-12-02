@@ -1,5 +1,6 @@
 using KutuphaneOtomasyonu.Data;
 using KutuphaneOtomasyonu.Models;
+using KutuphaneOtomasyonu.Theme;
 
 namespace KutuphaneOtomasyonu.Forms;
 
@@ -10,27 +11,27 @@ public class KitapIslemleriForm : Form
     private List<Kitap> _tumKitaplar = new();
     private int _seciliId;
 
-    private readonly TextBox _txtKitapAdi = Tema.MetinKutusu(310, "Örn. Suç ve Ceza");
-    private readonly TextBox _txtYazar = Tema.MetinKutusu(310, "Örn. Fyodor Dostoyevski");
-    private readonly ComboBox _cmbKategori = new() { Width = 310, Font = new Font("Segoe UI", 10.5F) };
-    private readonly TextBox _txtYayinevi = Tema.MetinKutusu(310, "Örn. Can Yayınları");
-    private readonly NumericUpDown _numYil = new() { Width = 150, Font = new Font("Segoe UI", 10.5F), Minimum = 1450 };
-    private readonly NumericUpDown _numStok = new() { Width = 150, Font = new Font("Segoe UI", 10.5F), Minimum = 0, Maximum = 10000 };
-    private readonly TextBox _txtAra = Tema.MetinKutusu(380, "Kitap adı, yazar veya kategori yazın...");
+    private readonly TextBox _txtKitapAdi = Tema.MetinKutusu("Örn. Vakıf");
+    private readonly TextBox _txtYazar = Tema.MetinKutusu("Örn. Isaac Asimov");
+    private readonly ComboBox _cmbKategori = new() { DropDownStyle = ComboBoxStyle.DropDown };
+    private readonly TextBox _txtYayinevi = Tema.MetinKutusu("Örn. İthaki Yayınları");
+    private readonly NumericUpDown _numYil = new() { Minimum = 1450 };
+    private readonly NumericUpDown _numStok = new() { Minimum = 0, Maximum = 10000 };
+    private readonly TextBox _txtAra = Tema.MetinKutusu("Kitap adı, yazar veya kategori ile ara…");
     private readonly DataGridView _grid = new();
     private readonly Label _lblSecili = new();
     private readonly Label _lblSayac = new();
-    private readonly Button _btnEkle = Tema.Buton("Ekle", Tema.Yesil, 150);
-    private readonly Button _btnGuncelle = Tema.Buton("Güncelle", Tema.Mavi, 150);
-    private readonly Button _btnSil = Tema.Buton("Sil", Tema.Kirmizi, 150);
-    private readonly Button _btnTemizle = Tema.Buton("Temizle", Tema.Gri, 150);
+    private readonly Button _btnEkle = Tema.BirincilButon("Ekle");
+    private readonly Button _btnGuncelle = Tema.GuncelleButonu("Güncelle");
+    private readonly Button _btnSil = Tema.SilButonu("Sil");
+    private readonly Button _btnTemizle = Tema.NotrButon("Temizle");
 
     public KitapIslemleriForm(VeritabaniYoneticisi db)
     {
         _db = db;
 
         SuspendLayout();
-        Tema.FormHazirla(this, "Kitap İşlemleri", new Size(1220, 720));
+        Tema.FormHazirla(this, "Kitap İşlemleri", new Size(1260, 780));
         ArayuzuOlustur();
         ResumeLayout(false);
         PerformLayout();
@@ -40,105 +41,83 @@ public class KitapIslemleriForm : Form
 
     private void ArayuzuOlustur()
     {
-        var govde = new TableLayoutPanel
-        {
-            Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, Padding = new Padding(20)
-        };
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 392));
-        govde.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        var govde = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 4, Padding = new Padding(24, 18, 24, 16) };
+        govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 162)); // 2 satırlı kompakt form kartı
+        govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 54));  // arama araç çubuğu
+        govde.RowStyles.Add(new RowStyle(SizeType.Percent, 100));  // tam genişlik tablo
+        govde.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));  // ipucu
 
-        // ---------- Sol: giriş kartı ----------
-        var solKart = Tema.KartPaneli(new Padding(24, 20, 20, 20));
-        solKart.Margin = new Padding(0, 0, 18, 0);
-        var alanlar = new FlowLayoutPanel
-        {
-            Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true
-        };
-        alanlar.Controls.Add(Tema.BolumEtiketi("Kitap Bilgileri"));
-        _lblSecili.AutoSize = true;
-        _lblSecili.Font = Tema.KucukYazi;
-        _lblSecili.Margin = new Padding(0, 0, 0, 6);
-        alanlar.Controls.Add(_lblSecili);
-
+        // ---------- Üst: 2 satırlı kompakt form kartı ----------
         _cmbKategori.Items.AddRange(new object[]
-            { "Roman", "Öykü", "Şiir", "Tarih", "Bilim", "Felsefe", "Distopya", "Yazılım", "Çocuk", "Biyografi", "Kişisel Gelişim" });
+        {
+            "Bilim Kurgu", "Yapay Zekâ", "Yazılım Mimarisi", "Modern Edebiyat", "Roman",
+            "Bilim", "Felsefe", "Tarih", "Biyografi", "Kişisel Gelişim"
+        });
         _numYil.Maximum = DateTime.Today.Year;
 
-        alanlar.Controls.Add(Tema.AlanEtiketi("Kitap Adı *"));
-        alanlar.Controls.Add(_txtKitapAdi);
-        alanlar.Controls.Add(Tema.AlanEtiketi("Yazar *"));
-        alanlar.Controls.Add(_txtYazar);
-        alanlar.Controls.Add(Tema.AlanEtiketi("Kategori *  (listeden seçin veya yazın)"));
-        alanlar.Controls.Add(_cmbKategori);
-        alanlar.Controls.Add(Tema.AlanEtiketi("Yayınevi"));
-        alanlar.Controls.Add(_txtYayinevi);
+        var kart = Tema.KompaktFormKarti(3, 262);
+        kart.Controls.Add(Tema.AlanBlogu("Kitap Adı *", _txtKitapAdi), 0, 0);
+        kart.Controls.Add(Tema.AlanBlogu("Yazar *", _txtYazar), 1, 0);
+        kart.Controls.Add(Tema.AlanBlogu("Kategori *", _cmbKategori), 2, 0);
+        kart.Controls.Add(Tema.ButonGrubu(_btnEkle, _btnGuncelle), 3, 0);
+        kart.Controls.Add(Tema.AlanBlogu("Yayınevi", _txtYayinevi), 0, 1);
+        kart.Controls.Add(Tema.AlanBlogu("Basım Yılı *", _numYil), 1, 1);
+        kart.Controls.Add(Tema.AlanBlogu("Stok Adedi *", _numStok), 2, 1);
+        kart.Controls.Add(Tema.ButonGrubu(_btnSil, _btnTemizle), 3, 1);
+        govde.Controls.Add(kart, 0, 0);
 
-        var sayilar = new TableLayoutPanel { ColumnCount = 2, RowCount = 2, Width = 316, Height = 64, Margin = new Padding(0) };
-        sayilar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        sayilar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-        sayilar.Controls.Add(Tema.AlanEtiketi("Basım Yılı *"), 0, 0);
-        sayilar.Controls.Add(Tema.AlanEtiketi("Stok Adedi *"), 1, 0);
-        sayilar.Controls.Add(_numYil, 0, 1);
-        sayilar.Controls.Add(_numStok, 1, 1);
-        alanlar.Controls.Add(sayilar);
+        // ---------- Arama araç çubuğu ----------
+        govde.Controls.Add(AracCubugu(), 0, 1);
 
-        var butonlar = new FlowLayoutPanel { Width = 322, Height = 110, Margin = new Padding(0, 22, 0, 0) };
-        butonlar.Controls.AddRange(new Control[] { _btnEkle, _btnGuncelle, _btnSil, _btnTemizle });
-        alanlar.Controls.Add(butonlar);
-        solKart.Controls.Add(alanlar);
-
-        // ---------- Sağ: arama + liste ----------
-        var sag = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Margin = new Padding(0) };
-        sag.RowStyles.Add(new RowStyle(SizeType.Absolute, 70));
-        sag.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        sag.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
-
-        var aramaKart = Tema.KartPaneli(new Padding(18, 0, 18, 0));
-        aramaKart.Margin = new Padding(0, 0, 0, 14);
-        var aramaAkis = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false, Padding = new Padding(0, 15, 0, 0) };
-        aramaAkis.Controls.Add(new Label
-        {
-            Text = "Ara", Font = Tema.YaziKalin, AutoSize = true, Margin = new Padding(0, 4, 10, 0)
-        });
-        aramaAkis.Controls.Add(_txtAra);
-        _lblSayac.AutoSize = true;
-        _lblSayac.ForeColor = Tema.Gri;
-        _lblSayac.Margin = new Padding(16, 5, 0, 0);
-        aramaAkis.Controls.Add(_lblSayac);
-        aramaKart.Controls.Add(aramaAkis);
-
+        // ---------- Tam genişlik tablo ----------
         Tema.GridStili(_grid);
-        _grid.Margin = new Padding(0);
         _grid.CellClick += GridSatirSecildi;
         _grid.CellFormatting += (_, e) =>
         {
             if (e.RowIndex >= 0 && _grid.Columns[e.ColumnIndex].Name == nameof(Kitap.StokAdedi)
                 && e.Value is int stok && stok == 0 && e.CellStyle != null)
             {
-                e.CellStyle.ForeColor = Tema.Kirmizi;
-                e.CellStyle.Font = Tema.YaziKalin;
+                e.CellStyle.ForeColor = Tema.Mercan;
+                e.CellStyle.Font = Tema.NormalKalin;
             }
         };
+        govde.Controls.Add(_grid, 0, 2);
 
-        sag.Controls.Add(aramaKart, 0, 0);
-        sag.Controls.Add(_grid, 0, 1);
-        sag.Controls.Add(new Label
+        govde.Controls.Add(new Label
         {
-            Text = "İpucu: Düzenlemek veya silmek için tablodan bir satıra tıklayın. Stoğu tükenen kitaplar kırmızı gösterilir.",
-            ForeColor = Tema.Gri, Font = Tema.KucukYazi, AutoSize = true, Margin = new Padding(0, 8, 0, 0)
-        }, 0, 2);
-
-        govde.Controls.Add(solKart, 0, 0);
-        govde.Controls.Add(sag, 1, 0);
+            Text = "İpucu: Düzenlemek veya silmek için tablodan bir satıra tıklayın. Stoğu tükenen kitapların stok değeri kırmızıdır.",
+            ForeColor = Tema.Soluk, Font = Tema.Kucuk, AutoSize = true, Margin = new Padding(0, 8, 0, 0)
+        }, 0, 3);
 
         Controls.Add(govde);
-        Controls.Add(Tema.BaslikPaneli("Kitap İşlemleri", "Kitap ekleyin, bilgilerini güncelleyin, silin ve anlık arama yapın.", Tema.Birincil));
+        Controls.Add(Tema.BaslikPaneli("Kitap İşlemleri", "Koleksiyona kitap ekleyin, bilgilerini güncelleyin, silin ve anlık arama yapın."));
 
         _btnEkle.Click += (_, _) => KitapEkle();
         _btnGuncelle.Click += (_, _) => KitapGuncelle();
         _btnSil.Click += (_, _) => KitapSil();
         _btnTemizle.Click += (_, _) => FormuTemizle();
         _txtAra.TextChanged += (_, _) => Filtrele();
+    }
+
+    private TableLayoutPanel AracCubugu()
+    {
+        var cubuk = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, Margin = new Padding(0, 0, 0, 12) };
+        cubuk.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 420));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        cubuk.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        cubuk.Controls.Add(Tema.GirisCercevesi(_txtAra), 0, 0);
+        _lblSecili.AutoSize = true;
+        _lblSecili.Font = Tema.Kucuk;
+        _lblSecili.Anchor = AnchorStyles.Right;
+        _lblSecili.Margin = new Padding(0, 0, 18, 0);
+        cubuk.Controls.Add(_lblSecili, 1, 0);
+        _lblSayac.AutoSize = true;
+        _lblSayac.Font = Tema.NormalKalin;
+        _lblSayac.ForeColor = Tema.Zumrut;
+        _lblSayac.Anchor = AnchorStyles.Right;
+        cubuk.Controls.Add(_lblSayac, 2, 0);
+        return cubuk;
     }
 
     /// <summary>Form alanlarından yeni bir Kitap nesnesi üretir (parametreli constructor ile).</summary>
@@ -220,8 +199,8 @@ public class KitapIslemleriForm : Form
     private void SeciliDurumunuGoster()
     {
         var secili = _seciliId > 0;
-        _lblSecili.Text = secili ? $"Seçili kayıt: #{_seciliId} — düzenleme modu" : "Yeni kayıt — alanları doldurup Ekle'ye basın";
-        _lblSecili.ForeColor = secili ? Tema.Mavi : Tema.Gri;
+        _lblSecili.Text = secili ? $"Düzenleme modu  ·  kayıt #{_seciliId}" : "Yeni kayıt modu  ·  alanları doldurup Ekle'ye basın";
+        _lblSecili.ForeColor = secili ? Tema.Kehribar : Tema.Ikincil;
         _btnGuncelle.Enabled = secili;
         _btnSil.Enabled = secili;
     }
@@ -247,7 +226,7 @@ public class KitapIslemleriForm : Form
 
         _grid.DataSource = sonuc;
         Tema.KolonlariDuzenle(_grid, "Id", "KitapAdi", "Yazar", "Kategori", "Yayinevi", "BasimYili", "StokAdedi");
-        _grid.Columns["KitapAdi"]!.FillWeight = 160;
+        _grid.Columns["KitapAdi"]!.FillWeight = 190;
         _grid.Columns["BasimYili"]!.FillWeight = 70;
         _grid.Columns["StokAdedi"]!.FillWeight = 55;
         _lblSayac.Text = $"{sonuc.Count} / {_tumKitaplar.Count} kitap";
